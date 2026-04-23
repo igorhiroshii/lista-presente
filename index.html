@@ -1,0 +1,1086 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lista de Desejos ✨</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --cream: #fdf6ee;
+    --warm: #f5e6d3;
+    --blush: #e8b4a0;
+    --rose: #c97b63;
+    --deep: #7a3d2e;
+    --gold: #c9a96e;
+    --gold-light: #e8d5a3;
+    --ink: #2d1a12;
+    --shadow: rgba(90, 40, 20, 0.12);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background-color: var(--cream);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+    position: relative;
+  }
+
+  /* Background texture */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image:
+      radial-gradient(circle at 20% 20%, rgba(201,122,99,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 80% 80%, rgba(201,169,110,0.08) 0%, transparent 50%),
+      radial-gradient(circle at 50% 50%, rgba(232,180,160,0.05) 0%, transparent 70%);
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  /* Floating decorations */
+  .deco {
+    position: fixed;
+    pointer-events: none;
+    opacity: 0.15;
+    font-size: 2rem;
+    animation: floaty 6s ease-in-out infinite;
+  }
+  .deco:nth-child(1) { top: 8%; left: 5%; animation-delay: 0s; }
+  .deco:nth-child(2) { top: 15%; right: 8%; animation-delay: 1.5s; }
+  .deco:nth-child(3) { bottom: 20%; left: 8%; animation-delay: 3s; }
+  .deco:nth-child(4) { bottom: 10%; right: 5%; animation-delay: 4.5s; }
+  .deco:nth-child(5) { top: 50%; left: 2%; animation-delay: 2s; }
+  .deco:nth-child(6) { top: 40%; right: 3%; animation-delay: 3.5s; }
+
+  @keyframes floaty {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-15px) rotate(5deg); }
+  }
+
+  /* ADMIN PANEL */
+  #admin-panel {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(45,26,18,0.6);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    animation: fadeIn 0.3s ease;
+  }
+  #admin-panel.open { display: flex; }
+
+  @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+
+  .admin-box {
+    background: var(--cream);
+    border-radius: 24px;
+    padding: 40px;
+    width: 90%;
+    max-width: 560px;
+    max-height: 90vh;
+    overflow-y: auto;
+    box-shadow: 0 40px 80px rgba(90,40,20,0.3);
+    animation: slideUp 0.4s cubic-bezier(0.34,1.56,0.64,1);
+    border: 1px solid var(--gold-light);
+  }
+
+  @keyframes slideUp {
+    from { transform: translateY(40px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  .admin-box h2 {
+    font-family: 'Playfair Display', serif;
+    color: var(--deep);
+    font-size: 1.6rem;
+    margin-bottom: 6px;
+  }
+
+  .admin-box p.sub {
+    color: var(--rose);
+    font-size: 0.85rem;
+    margin-bottom: 28px;
+  }
+
+  .field-group {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+
+  .field-group input, .field-group select {
+    flex: 1;
+    padding: 12px 16px;
+    border: 1.5px solid var(--gold-light);
+    border-radius: 12px;
+    background: white;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    color: var(--ink);
+    outline: none;
+    transition: border-color 0.2s;
+  }
+
+  .field-group input:focus, .field-group select:focus {
+    border-color: var(--rose);
+  }
+
+  .field-group select {
+    flex: 0 0 auto;
+    cursor: pointer;
+  }
+
+  .btn-add {
+    width: 100%;
+    padding: 14px;
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    color: white;
+    border: none;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: transform 0.2s, box-shadow 0.2s;
+    margin-bottom: 24px;
+  }
+
+  .btn-add:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(201,123,99,0.35); }
+  .btn-add:active { transform: translateY(0); }
+
+  .wish-list-admin {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    max-height: 260px;
+    overflow-y: auto;
+  }
+
+  .wish-item-admin {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 12px 16px;
+    background: var(--warm);
+    border-radius: 12px;
+    animation: fadeIn 0.3s ease;
+  }
+
+  .wish-item-admin .emoji { font-size: 1.3rem; }
+  .wish-item-admin .text { flex: 1; font-size: 0.9rem; color: var(--ink); }
+  .wish-item-admin .priority {
+    font-size: 0.75rem;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-weight: 500;
+  }
+  .priority.alta { background: #fde8e8; color: #c0392b; }
+  .priority.media { background: #fef3cd; color: #b8860b; }
+  .priority.baixa { background: #e8f4e8; color: #2e7d32; }
+
+  .btn-del {
+    background: none;
+    border: none;
+    cursor: pointer;
+    color: var(--blush);
+    font-size: 1.1rem;
+    transition: color 0.2s;
+    padding: 4px;
+  }
+  .btn-del:hover { color: var(--rose); }
+
+  .admin-footer {
+    display: flex;
+    gap: 12px;
+    margin-top: 24px;
+  }
+
+  .btn-close-admin, .btn-copy {
+    flex: 1;
+    padding: 12px;
+    border-radius: 12px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    border: none;
+  }
+
+  .btn-close-admin {
+    background: var(--warm);
+    color: var(--deep);
+  }
+  .btn-close-admin:hover { background: var(--gold-light); }
+
+  .btn-copy {
+    background: var(--gold);
+    color: white;
+  }
+  .btn-copy:hover { background: var(--deep); }
+
+  /* NAME INPUT */
+  #name-setup {
+    position: fixed;
+    inset: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: var(--cream);
+    z-index: 90;
+    animation: fadeIn 0.4s ease;
+  }
+
+  .name-box {
+    text-align: center;
+    padding: 20px;
+  }
+
+  .name-box .tag {
+    display: inline-block;
+    background: var(--gold-light);
+    color: var(--deep);
+    padding: 6px 20px;
+    border-radius: 20px;
+    font-size: 0.8rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+  }
+
+  .name-box h1 {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 6vw, 3.2rem);
+    color: var(--deep);
+    line-height: 1.2;
+    margin-bottom: 10px;
+  }
+
+  .name-box h1 em {
+    color: var(--rose);
+    font-style: italic;
+  }
+
+  .name-box p {
+    color: var(--rose);
+    font-size: 0.95rem;
+    margin-bottom: 36px;
+    opacity: 0.8;
+  }
+
+  .name-input-row {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+
+  .name-input-row input {
+    padding: 14px 24px;
+    border: 2px solid var(--gold-light);
+    border-radius: 50px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    color: var(--ink);
+    outline: none;
+    background: white;
+    width: 240px;
+    text-align: center;
+    transition: border-color 0.2s;
+  }
+
+  .name-input-row input:focus { border-color: var(--rose); }
+
+  .btn-enter {
+    padding: 14px 32px;
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 6px 20px rgba(201,123,99,0.3);
+  }
+
+  .btn-enter:hover { transform: translateY(-2px); box-shadow: 0 10px 28px rgba(201,123,99,0.4); }
+
+  /* MAIN PAGE */
+  #main-page {
+    display: none;
+    min-height: 100vh;
+    padding: 40px 20px 80px;
+    position: relative;
+    z-index: 1;
+  }
+
+  #main-page.show { display: block; }
+
+  .page-header {
+    text-align: center;
+    margin-bottom: 50px;
+  }
+
+  .ribbon {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    background: linear-gradient(135deg, var(--gold-light), var(--warm));
+    color: var(--deep);
+    padding: 8px 24px;
+    border-radius: 30px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 18px;
+    border: 1px solid var(--gold);
+  }
+
+  .page-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2.2rem, 6vw, 4rem);
+    color: var(--deep);
+    line-height: 1.1;
+    margin-bottom: 10px;
+  }
+
+  .page-title span { color: var(--rose); font-style: italic; }
+
+  .page-subtitle {
+    font-size: 1rem;
+    color: var(--rose);
+    opacity: 0.8;
+  }
+
+  /* Cards grid */
+  .cards-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 24px;
+    max-width: 1000px;
+    margin: 0 auto 40px;
+  }
+
+  .gift-card {
+    background: white;
+    border-radius: 20px;
+    padding: 28px 24px;
+    position: relative;
+    cursor: pointer;
+    border: 1.5px solid transparent;
+    box-shadow: 0 4px 20px var(--shadow);
+    transition: transform 0.3s cubic-bezier(0.34,1.56,0.64,1), box-shadow 0.3s, border-color 0.3s;
+    animation: cardIn 0.5s ease backwards;
+    overflow: hidden;
+  }
+
+  .gift-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, var(--blush), var(--gold));
+    border-radius: 20px 20px 0 0;
+  }
+
+  .gift-card:hover {
+    transform: translateY(-6px) scale(1.02);
+    box-shadow: 0 16px 40px var(--shadow);
+    border-color: var(--gold-light);
+  }
+
+  @keyframes cardIn {
+    from { opacity: 0; transform: translateY(24px) scale(0.95); }
+    to { opacity: 1; transform: translateY(0) scale(1); }
+  }
+
+  .card-emoji {
+    font-size: 2.8rem;
+    margin-bottom: 14px;
+    display: block;
+    filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+  }
+
+  .card-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.15rem;
+    color: var(--ink);
+    margin-bottom: 10px;
+    line-height: 1.3;
+  }
+
+  .card-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 0.72rem;
+    font-weight: 600;
+    padding: 4px 12px;
+    border-radius: 20px;
+    letter-spacing: 0.5px;
+    text-transform: uppercase;
+  }
+
+  .badge-alta { background: #fde8e8; color: #c0392b; }
+  .badge-media { background: #fef3cd; color: #b8860b; }
+  .badge-baixa { background: #e8f4e8; color: #2e7d32; }
+
+  .card-chosen {
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    border-radius: 20px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.4s;
+  }
+
+  .gift-card.chosen .card-chosen { opacity: 1; pointer-events: all; }
+
+  .card-chosen .check { font-size: 3rem; }
+  .card-chosen p { color: white; font-family: 'Playfair Display', serif; font-size: 1rem; font-style: italic; }
+  .card-chosen .giver { color: rgba(255,255,255,0.75); font-size: 0.8rem; }
+
+  /* Modal - open gift */
+  #open-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(45,26,18,0.7);
+    backdrop-filter: blur(10px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+  }
+  #open-modal.show { display: flex; }
+
+  .open-box {
+    background: white;
+    border-radius: 28px;
+    padding: 50px 40px;
+    width: 90%;
+    max-width: 420px;
+    text-align: center;
+    position: relative;
+    box-shadow: 0 50px 100px rgba(90,40,20,0.35);
+    animation: giftOpen 0.6s cubic-bezier(0.34,1.56,0.64,1);
+    border: 2px solid var(--gold-light);
+  }
+
+  @keyframes giftOpen {
+    0% { transform: scale(0.5) rotate(-5deg); opacity: 0; }
+    70% { transform: scale(1.05) rotate(1deg); }
+    100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  }
+
+  .open-box::before {
+    content: '';
+    position: absolute;
+    top: -2px; left: -2px; right: -2px; bottom: -2px;
+    background: linear-gradient(135deg, var(--blush), var(--gold), var(--rose));
+    border-radius: 30px;
+    z-index: -1;
+    animation: borderGlow 3s linear infinite;
+  }
+
+  @keyframes borderGlow {
+    0% { filter: hue-rotate(0deg); }
+    100% { filter: hue-rotate(360deg); }
+  }
+
+  .gift-bow { font-size: 4rem; margin-bottom: 10px; animation: bounce 1s ease infinite; }
+  @keyframes bounce {
+    0%,100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .open-box h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--rose);
+    margin-bottom: 4px;
+    font-weight: 400;
+    font-style: italic;
+  }
+
+  .open-box .item-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.7rem;
+    color: var(--deep);
+    margin-bottom: 6px;
+    line-height: 1.2;
+  }
+
+  .open-box .item-emoji { font-size: 3rem; margin: 16px 0; display: block; }
+
+  .giver-input {
+    width: 100%;
+    padding: 12px 20px;
+    border: 2px solid var(--gold-light);
+    border-radius: 50px;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    color: var(--ink);
+    text-align: center;
+    outline: none;
+    background: var(--warm);
+    margin: 16px 0;
+    transition: border-color 0.2s;
+  }
+  .giver-input:focus { border-color: var(--rose); }
+
+  .modal-btns { display: flex; gap: 10px; }
+
+  .btn-confirm {
+    flex: 1;
+    padding: 13px;
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    color: white;
+    border: none;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-confirm:hover { transform: translateY(-2px); box-shadow: 0 8px 20px rgba(201,123,99,0.4); }
+
+  .btn-cancel {
+    padding: 13px 20px;
+    background: var(--warm);
+    color: var(--deep);
+    border: none;
+    border-radius: 50px;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.95rem;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-cancel:hover { background: var(--gold-light); }
+
+  /* Empty state */
+  .empty-state {
+    text-align: center;
+    padding: 60px 20px;
+    color: var(--rose);
+    opacity: 0.6;
+  }
+  .empty-state .icon { font-size: 3rem; margin-bottom: 12px; }
+  .empty-state p { font-family: 'Playfair Display', serif; font-size: 1.1rem; font-style: italic; }
+
+  /* Admin button */
+  .fab {
+    position: fixed;
+    bottom: 30px;
+    right: 30px;
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, var(--rose), var(--deep));
+    border: none;
+    border-radius: 50%;
+    color: white;
+    font-size: 1.4rem;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(122,61,46,0.4);
+    transition: all 0.3s cubic-bezier(0.34,1.56,0.64,1);
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .fab:hover { transform: scale(1.15) rotate(15deg); }
+  .fab-label {
+    position: fixed;
+    bottom: 38px;
+    right: 96px;
+    background: var(--deep);
+    color: white;
+    padding: 6px 14px;
+    border-radius: 8px;
+    font-size: 0.78rem;
+    font-weight: 500;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.2s;
+    white-space: nowrap;
+  }
+  .fab:hover ~ .fab-label { opacity: 1; }
+
+  /* Confetti */
+  .confetti-piece {
+    position: fixed;
+    width: 10px;
+    height: 10px;
+    top: -20px;
+    border-radius: 2px;
+    animation: confettiFall linear forwards;
+    z-index: 200;
+    pointer-events: none;
+  }
+
+  @keyframes confettiFall {
+    to { transform: translateY(110vh) rotate(720deg); opacity: 0; }
+  }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 100px;
+    left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: var(--deep);
+    color: white;
+    padding: 12px 24px;
+    border-radius: 50px;
+    font-size: 0.85rem;
+    font-weight: 500;
+    opacity: 0;
+    transition: all 0.3s;
+    z-index: 300;
+    white-space: nowrap;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+  /* Progress */
+  .progress-bar {
+    max-width: 1000px;
+    margin: 0 auto 30px;
+    background: var(--warm);
+    border-radius: 50px;
+    height: 8px;
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--blush), var(--gold));
+    border-radius: 50px;
+    transition: width 0.6s cubic-bezier(0.34,1.56,0.64,1);
+  }
+
+  .progress-text {
+    max-width: 1000px;
+    margin: 0 auto 40px;
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.8rem;
+    color: var(--rose);
+    opacity: 0.7;
+  }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--warm); border-radius: 3px; }
+  ::-webkit-scrollbar-thumb { background: var(--blush); border-radius: 3px; }
+
+  /* Responsive */
+  @media (max-width: 480px) {
+    .open-box { padding: 36px 24px; }
+    .admin-box { padding: 28px 20px; }
+    .page-title { font-size: 2rem; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Decorações flutuantes -->
+<div class="deco">🎁</div>
+<div class="deco">✨</div>
+<div class="deco">🎀</div>
+<div class="deco">⭐</div>
+<div class="deco">💝</div>
+<div class="deco">🌟</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Tela inicial: nome -->
+<div id="name-setup">
+  <div class="name-box">
+    <div class="tag">🎁 Lista de presentes</div>
+    <h1>O que você <em>deseja</em><br>ganhar?</h1>
+    <p>Compartilhe sua lista e deixe as pessoas te surpreenderem ✨</p>
+    <div class="name-input-row">
+      <input type="text" id="owner-name" placeholder="Seu nome aqui..." maxlength="30" />
+      <button class="btn-enter" onclick="enterApp()">Entrar 🎀</button>
+    </div>
+  </div>
+</div>
+
+<!-- Página principal -->
+<div id="main-page">
+  <header class="page-header">
+    <div class="ribbon">🎁 Lista especial de presentes</div>
+    <h1 class="page-title">Desejos de <span id="display-name">Alguém</span></h1>
+    <p class="page-subtitle" id="subtitle-text">Escolha um presente e seja parte desta celebração ✨</p>
+  </header>
+
+  <div class="progress-bar"><div class="progress-fill" id="progress-fill" style="width:0%"></div></div>
+  <div class="progress-text">
+    <span id="chosen-count">0 escolhidos</span>
+    <span id="total-count">0 no total</span>
+  </div>
+  <div style="text-align:center;margin:-20px 0 30px;">
+    <button id="share-btn" onclick="copyLink()" style="display:none;background:linear-gradient(135deg,#c9a96e,#7a3d2e);color:white;border:none;padding:11px 28px;border-radius:50px;font-family:'DM Sans',sans-serif;font-size:0.9rem;font-weight:500;cursor:pointer;box-shadow:0 4px 16px rgba(122,61,46,0.25);transition:all 0.2s;">
+      📋 Copiar link para compartilhar
+    </button>
+  </div>
+
+  <div class="cards-grid" id="cards-grid">
+    <div class="empty-state">
+      <div class="icon">🎁</div>
+      <p>Nenhum desejo ainda...<br>Adicione seus presentes favoritos!</p>
+    </div>
+  </div>
+
+  <button class="fab" onclick="openAdmin()">✏️</button>
+  <div class="fab-label">Editar lista</div>
+</div>
+
+<!-- Modal: confirmar escolha -->
+<div id="open-modal">
+  <div class="open-box">
+    <div class="gift-bow">🎁</div>
+    <h3>Você quer dar de presente...</h3>
+    <div class="item-emoji" id="modal-emoji"></div>
+    <div class="item-name" id="modal-name"></div>
+    <input class="giver-input" id="giver-name" placeholder="Seu nome (opcional)" maxlength="30" />
+    <div class="modal-btns">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-confirm" onclick="confirmGift()">Vou dar este! 🎀</button>
+    </div>
+  </div>
+</div>
+
+<!-- Admin panel -->
+<div id="admin-panel">
+  <div class="admin-box">
+    <h2>✏️ Minha Lista de Desejos</h2>
+    <p class="sub">Adicione os presentes que você gostaria de ganhar</p>
+
+    <div class="field-group">
+      <input type="text" id="new-wish-text" placeholder="Nome do presente..." maxlength="60" />
+    </div>
+    <div class="field-group">
+      <input type="text" id="new-wish-emoji" placeholder="Emoji 🎁" maxlength="4" style="flex:0 0 70px; text-align:center; font-size:1.4rem;" />
+      <select id="new-wish-priority">
+        <option value="alta">🔴 Alta prioridade</option>
+        <option value="media" selected>🟡 Média prioridade</option>
+        <option value="baixa">🟢 Baixa prioridade</option>
+      </select>
+    </div>
+    <button class="btn-add" onclick="addWish()">+ Adicionar à lista</button>
+
+    <div class="wish-list-admin" id="wish-list-admin"></div>
+
+    <div class="admin-footer">
+      <button class="btn-close-admin" onclick="closeAdmin()">✓ Salvar e fechar</button>
+      <button class="btn-copy" onclick="copyLink()">📋 Copiar link</button>
+    </div>
+  </div>
+</div>
+
+<script>
+  // ── Modo: 'owner' (criador) ou 'guest' (visitante via link) ──
+  let appMode = 'owner';
+  let wishes = [];
+  let ownerName = '';
+  let currentCard = null;
+  let sharedData = null; // dados recebidos pelo link
+
+  const emojiSuggestions = ['🎮','👟','📚','💄','⌚','🎧','📱','💍','🌸','🍕','✈️','🎨','🎵','💻','🏋️','🧴','👗','🎯'];
+  let emojiIdx = 0;
+
+  function init() {
+    // Tenta ler dados do hash da URL (link compartilhado)
+    const hash = window.location.hash.slice(1);
+    if (hash) {
+      try {
+        sharedData = JSON.parse(decodeURIComponent(escape(atob(hash))));
+        appMode = 'guest';
+        ownerName = sharedData.name || 'Alguém';
+        wishes = sharedData.wishes || [];
+        showMainPage();
+        return;
+      } catch(e) {
+        // hash inválido, segue fluxo normal
+      }
+    }
+
+    // Fluxo normal do dono
+    ownerName = localStorage.getItem('ownerName') || '';
+    wishes = JSON.parse(localStorage.getItem('wishes') || '[]');
+
+    if (ownerName) {
+      showMainPage();
+    }
+
+    document.getElementById('owner-name').addEventListener('keydown', e => {
+      if (e.key === 'Enter') enterApp();
+    });
+    document.getElementById('new-wish-text').addEventListener('keydown', e => {
+      if (e.key === 'Enter') addWish();
+    });
+    document.getElementById('new-wish-text').addEventListener('input', () => {
+      if (!document.getElementById('new-wish-emoji').value) {
+        document.getElementById('new-wish-emoji').placeholder = emojiSuggestions[emojiIdx % emojiSuggestions.length];
+        emojiIdx++;
+      }
+    });
+  }
+
+  function enterApp() {
+    const name = document.getElementById('owner-name').value.trim();
+    if (!name) { showToast('Digite seu nome para continuar 😊'); return; }
+    ownerName = name;
+    localStorage.setItem('ownerName', name);
+    showMainPage();
+  }
+
+  function showMainPage() {
+    document.getElementById('name-setup').style.display = 'none';
+    const page = document.getElementById('main-page');
+    page.classList.add('show');
+    document.getElementById('display-name').textContent = ownerName;
+    if (appMode === 'guest') {
+      document.querySelector('.fab').style.display = 'none';
+      document.querySelector('.fab-label').style.display = 'none';
+      document.getElementById('subtitle-text').textContent = 'Escolha um presente e seja parte desta celebração ✨';
+    } else {
+      document.getElementById('subtitle-text').textContent = 'Monte sua lista e compartilhe com quem você ama ✨';
+      document.getElementById('share-btn').style.display = 'inline-block';
+    }
+    renderCards();
+  }
+
+  function renderCards() {
+    const grid = document.getElementById('cards-grid');
+    grid.innerHTML = '';
+
+    if (wishes.length === 0) {
+      grid.innerHTML = `<div class="empty-state" style="grid-column:1/-1">
+        <div class="icon">🎁</div>
+        <p>Nenhum desejo ainda...<br>Clique em ✏️ para adicionar seus presentes!</p>
+      </div>`;
+      updateProgress();
+      return;
+    }
+
+    wishes.forEach((w, i) => {
+      const card = document.createElement('div');
+      card.className = 'gift-card' + (w.chosen ? ' chosen' : '');
+      card.style.animationDelay = `${i * 0.08}s`;
+      card.innerHTML = `
+        <span class="card-emoji">${w.emoji || '🎁'}</span>
+        <div class="card-name">${escHtml(w.name)}</div>
+        <span class="card-badge badge-${w.priority}">${priorityLabel(w.priority)}</span>
+        <div class="card-chosen">
+          <div class="check">✓</div>
+          <p>Presente escolhido!</p>
+          ${w.giver ? `<div class="giver">por ${escHtml(w.giver)}</div>` : ''}
+        </div>
+      `;
+      if (!w.chosen) {
+        card.addEventListener('click', () => openGiftModal(i));
+      }
+      grid.appendChild(card);
+    });
+
+    updateProgress();
+  }
+
+  function updateProgress() {
+    const total = wishes.length;
+    const chosen = wishes.filter(w => w.chosen).length;
+    const pct = total ? (chosen / total * 100) : 0;
+    document.getElementById('progress-fill').style.width = pct + '%';
+    document.getElementById('chosen-count').textContent = chosen + (chosen === 1 ? ' escolhido' : ' escolhidos');
+    document.getElementById('total-count').textContent = total + ' no total';
+  }
+
+  function priorityLabel(p) {
+    return p === 'alta' ? '🔴 Alta' : p === 'baixa' ? '🟢 Baixa' : '🟡 Média';
+  }
+
+  function escHtml(s) {
+    return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+  }
+
+  // Modal
+  function openGiftModal(idx) {
+    currentCard = idx;
+    const w = wishes[idx];
+    document.getElementById('modal-emoji').textContent = w.emoji || '🎁';
+    document.getElementById('modal-name').textContent = w.name;
+    document.getElementById('giver-name').value = '';
+    const modal = document.getElementById('open-modal');
+    modal.classList.add('show');
+    setTimeout(() => document.getElementById('giver-name').focus(), 400);
+
+    // Fechar ao clicar fora
+    modal.onclick = (e) => { if (e.target === modal) closeModal(); };
+  }
+
+  function closeModal() {
+    document.getElementById('open-modal').classList.remove('show');
+    currentCard = null;
+  }
+
+  function confirmGift() {
+    if (currentCard === null) return;
+    const giver = document.getElementById('giver-name').value.trim();
+    wishes[currentCard].chosen = true;
+    wishes[currentCard].giver = giver;
+    saveWishes();
+    closeModal();
+    renderCards();
+    spawnConfetti();
+    showToast('🎉 Que ótimo! Presente escolhido com carinho!');
+  }
+
+  // Admin
+  function openAdmin() {
+    renderAdminList();
+    document.getElementById('admin-panel').classList.add('open');
+  }
+
+  function closeAdmin() {
+    document.getElementById('admin-panel').classList.remove('open');
+    renderCards();
+    if (appMode === 'owner') {
+      document.getElementById('share-btn').style.display = 'inline-block';
+    }
+  }
+
+  function renderAdminList() {
+    const list = document.getElementById('wish-list-admin');
+    list.innerHTML = '';
+    if (wishes.length === 0) {
+      list.innerHTML = '<p style="text-align:center;color:var(--rose);font-size:0.85rem;opacity:0.6;padding:20px 0;">Nenhum desejo ainda...</p>';
+      return;
+    }
+    wishes.forEach((w, i) => {
+      const item = document.createElement('div');
+      item.className = 'wish-item-admin';
+      item.innerHTML = `
+        <span class="emoji">${w.emoji || '🎁'}</span>
+        <span class="text">${escHtml(w.name)}</span>
+        <span class="priority ${w.priority}">${priorityLabel(w.priority)}</span>
+        <button class="btn-del" onclick="deleteWish(${i})" title="Remover">✕</button>
+      `;
+      list.appendChild(item);
+    });
+  }
+
+  function addWish() {
+    const nameEl = document.getElementById('new-wish-text');
+    const emojiEl = document.getElementById('new-wish-emoji');
+    const priorityEl = document.getElementById('new-wish-priority');
+    const name = nameEl.value.trim();
+    if (!name) { showToast('Digite o nome do presente 😊'); nameEl.focus(); return; }
+    const emoji = emojiEl.value.trim() || emojiSuggestions[Math.floor(Math.random() * emojiSuggestions.length)];
+    wishes.push({ name, emoji, priority: priorityEl.value, chosen: false, giver: '' });
+    saveWishes();
+    nameEl.value = '';
+    emojiEl.value = '';
+    priorityEl.value = 'media';
+    renderAdminList();
+    showToast('✨ Presente adicionado à lista!');
+    nameEl.focus();
+  }
+
+  function deleteWish(i) {
+    wishes.splice(i, 1);
+    saveWishes();
+    renderAdminList();
+  }
+
+  function saveWishes() {
+    if (appMode === 'owner') {
+      localStorage.setItem('wishes', JSON.stringify(wishes));
+    }
+  }
+
+  function buildShareLink() {
+    const data = { name: ownerName, wishes: wishes };
+    const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+    const base = window.location.href.split('#')[0];
+    return base + '#' + encoded;
+  }
+
+  function copyLink() {
+    if (appMode === 'owner') {
+      localStorage.setItem('wishes', JSON.stringify(wishes));
+    }
+    const link = buildShareLink();
+    const copy = (txt) => {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(txt).then(() => showToast('📋 Link copiado! Mande para quem vai te presentear 🎉')).catch(fallback);
+      } else { fallback(); }
+    };
+    const fallback = () => {
+      const ta = document.createElement('textarea');
+      ta.value = link; ta.style.cssText = 'position:fixed;opacity:0';
+      document.body.appendChild(ta); ta.select();
+      document.execCommand('copy'); ta.remove();
+      showToast('📋 Link copiado! Mande para quem vai te presentear 🎉');
+    };
+    copy(link);
+  }
+
+  // Confetti
+  function spawnConfetti() {
+    const colors = ['#e8b4a0','#c97b63','#c9a96e','#e8d5a3','#f5e6d3','#ffb3c1'];
+    for (let i = 0; i < 60; i++) {
+      setTimeout(() => {
+        const el = document.createElement('div');
+        el.className = 'confetti-piece';
+        el.style.cssText = `
+          left: ${Math.random() * 100}vw;
+          background: ${colors[Math.floor(Math.random() * colors.length)]};
+          width: ${6 + Math.random() * 8}px;
+          height: ${6 + Math.random() * 8}px;
+          border-radius: ${Math.random() > 0.5 ? '50%' : '2px'};
+          animation-duration: ${1.5 + Math.random() * 2}s;
+          animation-delay: ${Math.random() * 0.5}s;
+        `;
+        document.body.appendChild(el);
+        setTimeout(() => el.remove(), 3000);
+      }, i * 20);
+    }
+  }
+
+  // Toast
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  // Fechar admin ao clicar fora
+  document.getElementById('admin-panel').addEventListener('click', function(e) {
+    if (e.target === this) closeAdmin();
+  });
+
+  init();
+</script>
+</body>
+</html>
